@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  frontend2:
+    build: ./frontend2
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend2
+    networks:
+      - app-network
+
+  backend2:
+    build: ./backend2
+    ports:
+      - "3001:3001"
+    environment:
+      - DB_URL=mysql://root@mysqldb:3307/gscomp298
+    depends_on:
+      - mysqldb
+    networks:
+      - app-network
+
+  mysqldb:
+    image: mysql:8.0
+    container_name: mysqldb-container
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: gscomp298
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysqldb-data:/var/lib/mysql
+    restart: always
+    networks:
+      - app-network
+
+volumes:
+  mysqldb-data:
+
+networks:
+  app-network:
